@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "declaration": false,
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@tandem/core": ["../core/src/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}
