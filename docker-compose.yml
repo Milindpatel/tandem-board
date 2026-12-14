@@ -1,0 +1,47 @@
+# Two app instances behind no load balancer on purpose: open :3001 in one window
+# and :3002 in another to watch edits cross instances through Redis.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: tandem
+      POSTGRES_PASSWORD: tandem
+      POSTGRES_DB: tandem
+    ports: ['5432:5432']
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U tandem']
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ['6379:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      retries: 20
+
+  app1: &app
+    build: .
+    environment:
+      DATABASE_URL: postgres://tandem:tandem@postgres:5432/tandem
+      REDIS_URL: redis://redis:6379
+      INSTANCE_ID: app1
+      LOG_LEVEL: info
+    ports: ['3001:3000']
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  app2:
+    <<: *app
+    environment:
+      DATABASE_URL: postgres://tandem:tandem@postgres:5432/tandem
+      REDIS_URL: redis://redis:6379
+      INSTANCE_ID: app2
+      LOG_LEVEL: info
+    ports: ['3002:3000']
+
+volumes:
+  pgdata:
